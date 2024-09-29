@@ -1,5 +1,5 @@
 import streamlit as st
-
+# note: add reference, gantt chart, contribution table, cut down on words
 # Title
 st.title("Investigating the Effects of Training Techniques on Classification Robustness")
 
