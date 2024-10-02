@@ -12,18 +12,34 @@ Recently, increasing the adversarial robustness has also become a critical goal 
 Robustness allows models to defend against adversarial attacks [1](#ref1)—carefully modified inputs designed to mislead classification models. 
 On a more theoretical note, achieving robustness typically implies creating models with the desirable traits of smoother decision boundaries or loss landscapes [2](#ref2).
 In this study we explore the effects of supervised and (especially) unsupervised training methods, such as clustering, on adversarial robustness using image classification tasks.
-  
-### Datasets
-The datasets we will work on are as follows.
-
-- **CIFAR-100:** 100 classes with 600 images per class.
-- **Tiny ImageNet:** 200 classes with 500 training images per class. Test to see if methods and explanations scale.
-
-- **Dataset Links:** 
-    - [CIFAR-100](https://www.cs.toronto.edu/~kriz/cifar.html)
-    - [Tiny ImageNet](https://www.kaggle.com/c/tiny-imagenet)
 """)
 
+st.image("./panda_example.png", caption="An example of a panda being classified incorrectly after small perturbations are added [1]", use_column_width=True)
+
+col1, col2 = st.columns(2)
+
+# Column 1: Display an image
+with col1:
+    st.image("./regular.png", caption="A robust model with a smooth loss landscape", use_column_width=True)
+
+# Column 2: Display a PDF download link
+with col2:
+    st.image("./irregular.png", caption="A non-robust model with a rugged loss landscape", use_column_width=True)
+   
+st.write("""
+### Datasets
+The datasets we will work on are as follows.
+- **MNIST*:* Handwritten digits; Training set of 60,000 examples
+- **CIFAR-10:** 10 classes with 6000 images per class.
+- **CIFAR-100:** 100 classes with 60 images per class.
+
+- **Dataset Links:** 
+    - [MNIST](https://www.kaggle.com/datasets/hojjatk/mnist-dataset)
+    - [CIFAR-10/100](https://www.cs.toronto.edu/~kriz/cifar.html)
+""")
+
+
+    
 # Problem Definition Section
 st.header("Problem Definition")
 st.write("""
@@ -45,23 +61,25 @@ st.write("""
 ### Data Preprocessing
 We will try a combination of the techniques listed below and determine what leads to better clean accuracy and robustness for the algorithms in the next section.
 - **Dimensionality Reduction:** PCA will be used to reduce the dimensionality of datasets while preserving essential features. 
-- **Feature Extraction**
+- **Apply Gaussian Noise:** May help with robustness, as this can prevent overfitting to tiny details and modifications.
 - **Image Resizing / Augmentation**
 
 ### Machine Learning Models
 The following learning methods will be evaluated:
 - **Baseline Supervised Learning:** Train a basic classification model using ResNet18().
-- **Adversarial Supervised Training:** Use PGD-10 (Projected Gradient Descent) [3](#ref3) as an inner maximization step in classical adversarial training to improve robustness.
-- **Baseline Unsupervised Learning:** After PCA, run k-means.
+- **Adversarial Supervised Training:** Use PGD-10 (Projected Gradient Descent)[3] as an inner maximization step in classical adversarial training to improve robustness.
+- **Baseline Unsupervised Learning:** DBScan as a baseline, apply adversarial techniques if adaptable.
 """)
+
+st.image("./pgd_formula.png", caption="Projected Gradient Descent[3] formula.", use_column_width=True)
 
 # Results and Discussion Section
 st.header("Results and Discussion")
 st.write("""
 ### Quantitative Metrics
 The project will evaluate models using the following metrics:
-- **Clean Accuracy:** Measures performance on unperturbed test data. For clustering, we may use the mode in a cluster to represent the prediction for each image in said cluster.
-- **Robust Accuracy:** Measures performance under adversarial attacks (e.g., square attack [4](#ref4)). A black box attack is chosen so we can evaluate unsupervised techniques as well. May need some further modification.
+- **Clean Accuracy:** Measures performance on unperturbed test data. For clustering, we may use the mode in a cluster to represent the prediction for each image.
+- **Robust Accuracy:** Measures performance under adversarial attacks (e.g., square attack [4](#ref4)). A black box attack is chosen so we can evaluate unsupervised techniques as well.
 - **F-Score:** Precision and recall will be used to account for false positives and false negatives.
 - **Confusion Matrix:** Used to better visualize which classes are being misclassified into other classes. Especially important when we attempt to explain how adversarial attacks are happening.
 
