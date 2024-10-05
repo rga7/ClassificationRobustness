@@ -94,6 +94,30 @@ The project will evaluate models using the following metrics:
 - Come up with a non-projected-gradient-based technique for a clustering model.
 """)
 
+# Gantt Chart
+st.header("Gantt Chart")
+st.image("./gantt_chart.png", caption="Gantt Chart", use_column_width=True)
+st.write("""
+Also viewable on [Google Sheets](https://docs.google.com/spreadsheets/d/1_U8uho-aOUsXM98wRW4f6Jyi_Dd3-Hm3HcUvwcsec08/edit?usp=sharing)
+""")
+
+# Contribution Table
+st.header("Contribution Table")
+st.write("""
+| Name                        | Proposal Contributions                |
+|-----------------------------|---------------------------------------|
+| Jonathan Weiping W Li       | Proposal Document                     |
+| Richard Hayden Narey        | Proposal Video                        |
+| Rameen Gauher               | Presentation Slides                   |
+| Rithik Appachi Senthilkumar | Streamlit and GitHub repository setup |
+""")
+
+# Proposal Video
+st.header("Proposal Video")
+st.write("""
+[Proposal Video](https://www.youtube.com/watch?v=lfOaPJ_8ElQ)
+""")
+
 # References
 st.header("References")
 st.markdown("""
