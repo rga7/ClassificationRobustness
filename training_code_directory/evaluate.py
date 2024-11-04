@@ -30,6 +30,7 @@ def evaluate(model, dataloader, device, attacker=None):
         with torch.no_grad():
             logits_clean = model(images)
         clean_accuracy.update(logits_clean, labels)
+        print("clean acc so far: ", clean_accuracy.compute().item())
 
         if attacker:
             images_adv = attacker(images, labels)
@@ -52,18 +53,22 @@ def main(model_path, dataset, batch_size, num_workers, device_id, attacker_args)
     test_set = build_dataset(dataset_name=dataset, is_train=False)
     test_loader = DataLoader(test_set, batch_size=batch_size, num_workers=num_workers, shuffle=False)
 
-    # model = create_model(model_name="cnn", dataset_name=dataset, activation_name="relu")
-    # model.load_state_dict(torch.load(model_path)["model"])
-    # model = model.to(device)
+    model = create_model(model_name="cnn", dataset_name=dataset, activation_name="relu")
+    model.fc1 = torch.nn.Linear(1152, 128)
+    model.load_state_dict(torch.load(model_path)["model"])
+    model = model.to(device)
 
-    model = torch.load(model_path)
+    # model = torch.load(model_path)
+
+    attacker_pgd = torchattacks.PGD(model)
 
     attacker = torchattacks.Square(model, 
                                    n_queries=attacker_args["n_queries"], 
                                    n_restarts=attacker_args["n_restarts"], 
                                    norm=attacker_args["norm"], 
                                    p_init=attacker_args["p_init"],
-                                   eps=attacker_args["eps"])
+                                   eps=attacker_args["eps"],
+                                   verbose=True)
 
     print("Evaluating model...")
     clean_acc, adv_acc = evaluate(model, test_loader, device, attacker)
