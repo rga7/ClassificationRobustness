@@ -4,7 +4,6 @@ import os
 import random
 import shutil
 from argparse import ArgumentParser
-
 import numpy as np
 import torch
 from torch.utils.tensorboard import SummaryWriter
