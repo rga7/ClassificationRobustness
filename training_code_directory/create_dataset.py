@@ -121,26 +121,16 @@ def augment_images_mnist(images, datagen, amount):
     augmented_images = augmented_images[:amount]
     return np.squeeze(augmented_images, axis=-1)
 
-def add_gaussian_noise(dataset, sigma=0.02):
+def add_gaussian_noise(dataset, mean = 0.0, sigma=0.02):
     if hasattr(dataset, 'tensors'):
         x, y = dataset.tensors
         print("after balancing:")
         print(x.shape)
     else:
-        # For MNIST-like dataset, stack all data and labels in a tensor form
-        # Use transforms.ToTensor() to ensure images are in tensor form
         x = dataset.data.unsqueeze(1).float() / 255.0
         print("no b")
         print(x.shape)
         y = dataset.targets
-
-    # Parameters for the Gaussian noise
-    mean = 0
-    sigma = 0.02
-
-    # Generate Gaussian noise and add it directly to the data tensor
+        
     noise = torch.normal(mean, sigma, size=x.shape)
-    noisy_x = x + noise
-
-    # Create a new TensorDataset with the noisy data
-    return TensorDataset(noisy_x, y)
+    return TensorDataset(x + noise, y)
