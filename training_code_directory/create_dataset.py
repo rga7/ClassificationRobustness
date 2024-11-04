@@ -124,13 +124,9 @@ def augment_images_mnist(images, datagen, amount):
 def add_gaussian_noise(dataset, mean = 0.0, sigma=0.02):
     if hasattr(dataset, 'tensors'):
         x, y = dataset.tensors
-        print("after balancing:")
-        print(x.shape)
     else:
         x = dataset.data.unsqueeze(1).float() / 255.0
-        print("no b")
-        print(x.shape)
         y = dataset.targets
-        
+
     noise = torch.normal(mean, sigma, size=x.shape)
     return TensorDataset(x + noise, y)
