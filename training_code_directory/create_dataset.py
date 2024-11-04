@@ -62,8 +62,13 @@ def build_dataset(dataset_name, is_train=False, balance=True):
     else:
         raise NotImplementedError("No such dataset: %s" % (dataset_name))
     
+    #class balancing for MNIST
     if is_train and balance and dataset_name == "mnist":
         dataset = balance_classes_mnist(dataset)
+
+    #gaussian noise for training data
+    if is_train:
+        dataset = add_gaussian_noise(dataset)
 
     return dataset
 
@@ -115,3 +120,13 @@ def augment_images_mnist(images, datagen, amount):
     augmented_images = next(batch)
     augmented_images = augmented_images[:amount]
     return np.squeeze(augmented_images, axis=-1)
+
+def add_gaussian_noise(dataset, mean = 0.0, sigma=0.02):
+    if hasattr(dataset, 'tensors'):
+        x, y = dataset.tensors
+    else:
+        x = dataset.data.unsqueeze(1).float() / 255.0
+        y = dataset.targets
+
+    noise = torch.normal(mean, sigma, size=x.shape)
+    return TensorDataset(x + noise, y)
