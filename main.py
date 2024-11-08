@@ -1,4 +1,5 @@
 import streamlit as st
+import pandas as pd
 
 # Title
 st.title("Investigating the Effects of Training Techniques on Classification Robustness")
@@ -14,17 +15,17 @@ On a more theoretical note, achieving robustness typically implies creating mode
 In this study we explore the effects of supervised and (especially) unsupervised training methods, such as clustering, on adversarial robustness using image classification tasks.
 """)
 
-st.image("./panda_example.png", caption="An example of a panda being classified incorrectly after small perturbations are added [1]", use_column_width=True)
+st.image("./panda_example.png", caption="An example of a panda being classified incorrectly after small perturbations are added [1]", use_container_width=True)
 
 col1, col2 = st.columns(2)
 
 # Column 1: Display an image
 with col1:
-    st.image("./regular.png", caption="A robust model with a smooth loss landscape", use_column_width=True)
+    st.image("./regular.png", caption="A robust model with a smooth loss landscape", use_container_width=True)
 
 # Column 2: Display a PDF download link
 with col2:
-    st.image("./irregular.png", caption="A non-robust model with a rugged loss landscape", use_column_width=True)
+    st.image("./irregular.png", caption="A non-robust model with a rugged loss landscape", use_container_width=True)
    
 st.write("""
 ### Datasets
@@ -57,22 +58,84 @@ Specifically:
 
 # Methods Section
 st.header("Methods")
+# Data Preprocessing Section
+st.markdown("### Data Preprocessing")
 st.write("""
-### Data Preprocessing
-We will try a combination of the techniques listed below and determine what leads to better clean accuracy and robustness for the algorithms in the next section.
-- **Dimensionality Reduction:** PCA will be used to reduce the dimensionality of datasets while preserving essential features. 
-- **Apply Gaussian Noise:** May help with robustness, as this can prevent overfitting to tiny details and modifications.
+We will try a combination of the techniques listed below and determine what leads to better clean accuracy and robustness for the algorithms in the next section:
+- **Dimensionality Reduction:** PCA will be used to reduce the dimensionality of datasets while preserving essential features.
+- **Apply Gaussian Noise:** This may help improve robustness by preventing the model from overfitting to small details and modifications.
 - **Image Resizing / Augmentation**
-
-### Machine Learning Models
-The following learning methods will be evaluated:
-- **Baseline Supervised Learning:** Train a basic classification model using ResNet18().
-- **Adversarial Supervised Training:** Use PGD-10 (Projected Gradient Descent)[3] as an inner maximization step in classical adversarial training to improve robustness.
-- **Baseline Unsupervised Learning:** DBScan as a baseline, apply adversarial techniques if adaptable.
 """)
 
-st.image("./pgd_formula.png", caption="Projected Gradient Descent[3] formula.", use_column_width=True)
+# Machine Learning Models Section
+st.markdown("### Machine Learning Models (Proposal)")
+st.write("""
+The following learning methods will be evaluated:
+- **Baseline Supervised Learning:** Train a basic classification model using `ResNet18()`.
+- **Adversarial Supervised Training:** Use PGD-10 (Projected Gradient Descent) [3] as an inner maximization step in classical adversarial training to improve robustness.
+- **Baseline Unsupervised Learning:** Use DBScan as a baseline model; adversarial techniques will be applied if adaptable.
+""")
 
+# Training Pipeline Section
+st.markdown("### Training Pipeline (Midterm Checkpoint)")
+st.write("""
+The following methods have been implemented, trained on MNIST/CIFAR-10 with a training-validation-test split of 60,000 - 8,000 - 2,000, and evaluated as of 11/08/24:
+""")
+
+st.markdown("#### Baseline Supervised Learning")
+st.write("""
+A CNN model with 3 convolution layers is trained using Batch Gradient Descent.
+- **MNIST:** 10 epochs with a fixed learning rate of 0.1, momentum = 0.9, and weight decay = 0.0005.
+- **CIFAR-10:** 50 epochs with the same initial hyperparameters as MNIST, but with learning rate decay (gamma = 0.1) at epochs 25 and 40.
+- **Pocket Learning Criterion:** The model with the highest clean validation accuracy is saved for test-time evaluation.
+""")
+
+st.markdown("#### PGD - Adversarial Training")
+st.write("""A cnn model with 3 convolution layers is trained with Batch Gradient Descent, using the same hyperparameters as the baseline, with the following modifications:""")
+st.write("""- Inner Maximization: A PGD attack is performed on the training samples before fed to the BGD training algorithm. The parameters of the PGD attacker L infinity norm perturbation bound epsilon, perturbation step size alpha, and step count are as follows:""")
+
+st.markdown("**MNIST:**")
+st.latex(r"""
+\epsilon = \frac{16}{255}, \quad \alpha = \frac{2}{255}, \quad \text{steps} = 20
+""")
+
+st.markdown("**CIFAR-10:**")
+st.latex(r"""
+\epsilon = \frac{8}{255}, \quad \alpha = \frac{2}{255}, \quad \text{steps} = 10
+""")
+
+st.write("""
+- **Validation:** PGD accuracy (the accuracy of the model on a PGD-modified dataset) is also monitored.
+- **Pocket Learning Criterion:** The model with the highest PGD validation accuracy is saved for test-time evaluation.
+""")
+
+# Evaluation Methodology Section
+st.markdown("### Evaluation Methodology")
+st.write("""
+To better understand the effects of preprocessing steps and the differences between baseline and adversarial training, we evaluate models trained with and without each preprocessing method (class balancing, image augmentation, and Gaussian noise) for both training algorithms.
+
+For each model saved from the training pipeline, the following metrics are evaluated:
+- **Clean Accuracy:** The classification accuracy of the model on the original (unperturbed) test images.
+- **Robust Accuracy (Square Attack):** The classification accuracy of the model on test images perturbed by the black-box Square Attack.
+""")
+
+st.markdown("#### Square Attack Parameters")
+st.latex(r"""
+\text{MNIST:} \quad \epsilon = \frac{16}{255}, \quad \text{random restarts} = 1, \quad \text{number of queries} = 5000
+""")
+st.latex(r"""
+\text{CIFAR-10:} \quad \epsilon = \frac{8}{255}, \quad \text{random restarts} = 1, \quad \text{number of queries} = 5000
+""")
+
+st.write("""
+We also display an example of a perturbed image versus the original in a successful Square Attack instance during test-time evaluation.
+The original image of class **9** is perturbed to be classified as class **2**. Although not extremely obvious, a faint outline of a "2-like" shape can be seen in the background.
+""")
+
+
+st.image("./pgd_formula.png", caption="Projected Gradient Descent[3] formula.", use_container_width=True)
+st.image("./original.png", caption="Original Image, Class 9", use_container_width=True)
+st.image("./perturbed.png", caption="Perturbed Image, Classified as 2", use_container_width=True)
 # Results and Discussion Section
 st.header("Results and Discussion")
 st.write("""
@@ -92,11 +155,86 @@ The project will evaluate models using the following metrics:
 - Hypothesis: Adversarial training will yield the most robust models under adversarial attack, followed by vanilla unsupervised learning methods showing some level of robustness. Supervised learning is likely to have the highest clean accuracy but lower robustness to adversarial examples.
 - Checking the confusion matrix, we should be able to identify whether the most easily misclassified classes are similar between supervised / unsupervised methods.
 - Come up with a non-projected-gradient-based technique for a clustering model.
+
+### Results (Midterm Checkpoint):
+Note: We do not perform data balancing on CIFAR-10, as the dataset itself is already balanced by design.
 """)
+
+# Explanation of Configuration
+st.markdown("""
+#### Configuration Legend
+The configuration labels (e.g., `FFF`, `TTT`) indicate whether the following preprocessing steps were applied:
+- The first character: **Balancing** (`T` = Applied, `F` = Not Applied)
+- The second character: **Augmentation** (`T` = Applied, `F` = Not Applied)
+- The third character: **Gaussian Noise** (`T` = Applied, `F` = Not Applied)
+""")
+
+# Data for MNIST Standard Training
+mnist_standard_data = [
+    ["FFF", "98.90%", "91.65%"],
+    ["FFT", "98.75%", "91.90%"],
+    ["FTF", "99.20%", "89.45%"],
+    ["FTT", "98.75%", "91.05%"],
+    ["TFF", "99.05%", "90.40%"],
+    ["TFT", "98.75%", "86.40%"],
+    ["TTF", "98.75%", "88.90%"],
+    ["TTT", "98.70%", "79.20%"]
+]
+
+# Data for MNIST Adversarial Training
+mnist_adversarial_data = [
+    ["FFF", "98.90%", "97.55%"],
+    ["FFT", "99.10%", "97.60%"],
+    ["FTF", "98.65%", "96.40%"],
+    ["FTT", "98.90%", "96.70%"],
+    ["TFF", "99.25%", "97.80%"],
+    ["TFT", "98.95%", "95.85%"],
+    ["TTF", "99.05%", "97.85%"],
+    ["TTT", "99.15%", "95.60%"]
+]
+
+# Data for CIFAR-10 Standard Training
+cifar10_standard_data = [
+    ["FF", "72.40%", "0.20%"],
+    ["FT", "71.45%", "0.80%"],
+    ["TF", "79.25%", "0.90%"],
+    ["TT", "76.65%", "0.95%"]
+]
+
+# Data for CIFAR-10 Adversarial Training
+cifar10_adversarial_data = [
+    ["FF", "52.50%", "28.85%"],
+    ["FT", "52.35%", "28.50%"],
+    ["TF", "47.20%", "27.25%"],
+    ["TT", "46.75%", "26.30%"]
+]
+
+# Creating DataFrames
+mnist_standard_df = pd.DataFrame(mnist_standard_data, columns=["Preprocessing Config", "Clean Accuracy", "Square Accuracy"])
+mnist_adversarial_df = pd.DataFrame(mnist_adversarial_data, columns=["Preprocessing Config", "Clean Accuracy", "Square Accuracy"])
+cifar10_standard_df = pd.DataFrame(cifar10_standard_data, columns=["Preprocessing Config", "Clean Accuracy", "Square Accuracy"])
+cifar10_adversarial_df = pd.DataFrame(cifar10_adversarial_data, columns=["Preprocessing Config", "Clean Accuracy", "Square Accuracy"])
+
+# Displaying DataFrames in Streamlit
+st.write("""
+#### MNIST Standard Training Results
+""")
+st.dataframe(mnist_standard_df)
+
+st.write("""#### MNIST PGD Adversarial Training Results""")
+st.dataframe(mnist_adversarial_df)
+
+st.write("""#### CIFAR-10 Standard Training Results""")
+st.dataframe(cifar10_standard_df)
+
+st.write("""#### CIFAR-10 PGD Adversarial Training Results""")
+st.dataframe(cifar10_adversarial_df)
+
+
 
 # Gantt Chart
 st.header("Gantt Chart")
-st.image("./gantt_chart.png", caption="Gantt Chart", use_column_width=True)
+st.image("./gantt_chart.png", caption="Gantt Chart", use_container_width=True)
 st.write("""
 Also viewable on [Google Sheets](https://docs.google.com/spreadsheets/d/1_U8uho-aOUsXM98wRW4f6Jyi_Dd3-Hm3HcUvwcsec08/edit?usp=sharing)
 """)
