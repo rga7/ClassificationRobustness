@@ -61,11 +61,22 @@ st.header("Methods")
 # Data Preprocessing Section
 st.markdown("### Data Preprocessing")
 st.write("""
-We will try a combination of the techniques listed below and determine what leads to better clean accuracy and robustness for the algorithms in the next section:
-- **Dimensionality Reduction:** PCA will be used to reduce the dimensionality of datasets while preserving essential features.
-- **Apply Gaussian Noise:** This may help improve robustness by preventing the model from overfitting to small details and modifications.
-- **Image Resizing / Augmentation**
+We used three preprocessing techniques on our training data in an attempt to improve the resultant clean accuracies and robustness:
+- **Dataset Class Balancing:** We were surprised to learn that the training data for MNIST had a relatively uneven distribution of classes,
+         with the smallest class (5) having only about 80 percent as many samples as the largest (1). To provide more training data for
+         underrepresented classes, we generated additional artifical samples by applying image translations and image scaling (to reduce
+         the chance of overfitting) to samples from each class. Samples were created such that all classes in the resulting dataset had
+         an equal number of samples.
 """)
+st.image(["./preprocessing_photos/augmentBefore.png", "./preprocessing_photos/augmentAfter.png"], caption=["Original", "New Synthetic Sample"])
+st.write("""
+- **Image Augmentation:** We applied a small random crop to to the training data as well as random horizontal flips in attempt to reduce
+         overfitting and increase our model's invariance to the spatial location of the digits/objects in the images. Horizontal flips
+         were not applied to data for MNIST since flipped digits are not accurate samples for most numbers.
+- **Gaussian Noise:** We added random gaussian noise to training images in an effort to increase robustness and reduce the likelihood
+         of the model overfitting to small details.
+""")
+st.image(["./preprocessing_photos/gaussianBefore.png", "./preprocessing_photos/gaussianAfter.png"], caption=["Original", "Gaussian Noise Added"])
 
 # Machine Learning Models Section
 st.markdown("### Machine Learning Models (Proposal)")
