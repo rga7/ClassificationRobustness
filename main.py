@@ -15,17 +15,17 @@ On a more theoretical note, achieving robustness typically implies creating mode
 In this study we explore the effects of supervised and (especially) unsupervised training methods, such as clustering, on adversarial robustness using image classification tasks.
 """)
 
-st.image("./panda_example.png", caption="An example of a panda being classified incorrectly after small perturbations are added [1]", use_container_width=True)
+st.image("./panda_example.png", caption="An example of a panda being classified incorrectly after small perturbations are added [1]", use_column_width=True)
 
 col1, col2 = st.columns(2)
 
 # Column 1: Display an image
 with col1:
-    st.image("./regular.png", caption="A robust model with a smooth loss landscape", use_container_width=True)
+    st.image("./regular.png", caption="A robust model with a smooth loss landscape", use_column_width=True)
 
 # Column 2: Display a PDF download link
 with col2:
-    st.image("./irregular.png", caption="A non-robust model with a rugged loss landscape", use_container_width=True)
+    st.image("./irregular.png", caption="A non-robust model with a rugged loss landscape", use_column_width=True)
    
 st.write("""
 ### Datasets
@@ -79,31 +79,32 @@ st.write("""
 st.image(["./preprocessing_photos/gaussianBefore.png", "./preprocessing_photos/gaussianAfter.png"], caption=["Original", "Gaussian Noise Added"])
 
 # Machine Learning Models Section
-st.markdown("### Machine Learning Models (Proposal)")
+st.markdown("### Machine Learning Techniques")
 st.write("""
-The following learning methods will be evaluated:
-- **Baseline Supervised Learning:** Train a basic classification model using `ResNet18()`.
-- **Adversarial Supervised Training:** Use PGD-10 (Projected Gradient Descent) [3] as an inner maximization step in classical adversarial training to improve robustness.
-- **Baseline Unsupervised Learning:** Use DBScan as a baseline model; adversarial techniques will be applied if adaptable.
+We intend to apply and evaluate the following machine learning methods:
+- **Baseline Supervised Learning:** Perform classical supervised training on a convolutional neural network (CNN) using batch gradient descent.
+- **Adversarial Supervised Training:** Perform adversarial training using PGD-10 (Projected Gradient Descent) [3] as an inner maximization step to improve robustness.
+- **Baseline Unsupervised Learning:** Use Gaussian Mixture Model as a baseline model; adversarial techniques will be applied if adaptable.
+         
+This follows from our project proposal. For our midterm checkpoint, we have implemented and evaluated both our supervised learning techniques - the baseline classical training, and adversarial training.
+Their implementations will be described below.
 """)
 
-# Training Pipeline Section
-st.markdown("### Training Pipeline (Midterm Checkpoint)")
+st.markdown("#### Supervised Learning")
 st.write("""
-The following methods have been implemented, trained on MNIST/CIFAR-10 with a training-validation-test split of 60,000 - 8,000 - 2,000, and evaluated as of 11/08/24:
+Here, we will describe the training configuration we used for both of our supervised training techniques. Our baseline supervised learning method follows the below exactly, while our adversarial training method follows the below settings but also has its own interesting properties which will be described in the next section.
+
+- **Datasets:** We performed experiments for both the MNIST and CIFAR-10 datasets.
+- **Convolutional Neural Network model architecture:** We trained a CNN with three convolutional layers, each of which is succeeded by a ReLU and Max-Pooling operation, finally concluded with two fully-connected layers. Our choice to use a CNN was based on its suitability and high performance on image data as compared to a regular multi-layered perceptron based on our initial iterations.
+While our initial plan during the proposal was to use the `ResNet18` architecture, a simpler CNN performed satisfactory given the datasets we considered. It provided a better balance between model performance and training feasibility.
+- **Training - Validation - Test split:** We split our data in the form of 60,000 - 8,000 - 2,000 respectively.
+- **Common hyper-parameters:** For MNIST and CIFAR-10, we performed 10 and 50 epochs respectively (the RGB CIFAR-10 dataset is significantly more complex than the grayscale handwritten digits of MNIST). We set a learning rate of 0.1, momentum of 0.9 and weight decay 0.0005. For CIFAR-10, we also introduce a learning rate decay (gamma = 0.1) at epochs 25 and 40 to improve convergence and avoid overshooting minima.
+- **Pocket learning criterion:** During training, we save the model with the highest validation set accuracy to use during test-time evaluation.
 """)
 
-st.markdown("#### Baseline Supervised Learning")
-st.write("""
-A CNN model with 3 convolution layers is trained using Batch Gradient Descent.
-- **MNIST:** 10 epochs with a fixed learning rate of 0.1, momentum = 0.9, and weight decay = 0.0005.
-- **CIFAR-10:** 50 epochs with the same initial hyperparameters as MNIST, but with learning rate decay (gamma = 0.1) at epochs 25 and 40.
-- **Pocket Learning Criterion:** The model with the highest clean validation accuracy is saved for test-time evaluation.
-""")
-
-st.markdown("#### PGD - Adversarial Training")
-st.write("""A cnn model with 3 convolution layers is trained with Batch Gradient Descent, using the same hyperparameters as the baseline, with the following modifications:""")
-st.write("""- Inner Maximization: A PGD attack is performed on the training samples before fed to the BGD training algorithm. The parameters of the PGD attacker L infinity norm perturbation bound epsilon, perturbation step size alpha, and step count are as follows:""")
+st.markdown("#### (Supervised) PGD Adversarial Training")
+st.write("""We leverage the same model architecture, training set-up and hyperparameters as the baseline to facilitate reliable comparison. We set up the following properties of adversarial training:""")
+st.write("""- Inner Maximization: A PGD attack is performed on the training samples before fed to the Batch Gradient Descent training algorithm. The parameters of the PGD attacker L infinity norm perturbation bound epsilon, perturbation step size alpha, and step count are as follows:""")
 
 st.markdown("**MNIST:**")
 st.latex(r"""
@@ -116,9 +117,48 @@ st.latex(r"""
 """)
 
 st.write("""
-- **Validation:** PGD accuracy (the accuracy of the model on a PGD-modified dataset) is also monitored.
+- **Validation:** PGD accuracy (the accuracy of the model on a PGD-attacked dataset) is also monitored.
 - **Pocket Learning Criterion:** The model with the highest PGD validation accuracy is saved for test-time evaluation.
 """)
+
+st.write("The following formally depicts an individual 'step' of the Projected Gradient Descent attack")
+
+st.image("./pgd_formula.png", caption="Projected Gradient Descent[3] formula.", use_column_width=True)
+
+st.write("Here, the datapoint is perturbed by taking a step-size alpha in the direction of the gradient of the loss with respect to the input point - maximising the loss - and finally projecting it back onto the epsilon bound over the original input.")
+
+# # Training Pipeline Section
+# st.markdown("### Training Pipeline (Midterm Checkpoint)")
+# st.write("""
+# The following methods have been implemented, trained on MNIST/CIFAR-10 with a training-validation-test split of 60,000 - 8,000 - 2,000, and evaluated as of 11/08/24:
+# """)
+
+# st.markdown("#### Baseline Supervised Learning")
+# st.write("""
+# A CNN model with 3 convolution layers is trained using Batch Gradient Descent.
+# - **MNIST:** 10 epochs with a fixed learning rate of 0.1, momentum = 0.9, and weight decay = 0.0005.
+# - **CIFAR-10:** 50 epochs with the same initial hyperparameters as MNIST, but with learning rate decay (gamma = 0.1) at epochs 25 and 40.
+# - **Pocket Learning Criterion:** The model with the highest clean validation accuracy is saved for test-time evaluation.
+# """)
+
+# st.markdown("#### PGD - Adversarial Training")
+# st.write("""A cnn model with 3 convolution layers is trained with Batch Gradient Descent, using the same hyperparameters as the baseline, with the following modifications:""")
+# st.write("""- Inner Maximization: A PGD attack is performed on the training samples before fed to the BGD training algorithm. The parameters of the PGD attacker L infinity norm perturbation bound epsilon, perturbation step size alpha, and step count are as follows:""")
+
+# st.markdown("**MNIST:**")
+# st.latex(r"""
+# \epsilon = \frac{16}{255}, \quad \alpha = \frac{2}{255}, \quad \text{steps} = 20
+# """)
+
+# st.markdown("**CIFAR-10:**")
+# st.latex(r"""
+# \epsilon = \frac{8}{255}, \quad \alpha = \frac{2}{255}, \quad \text{steps} = 10
+# """)
+
+# st.write("""
+# - **Validation:** PGD accuracy (the accuracy of the model on a PGD-modified dataset) is also monitored.
+# - **Pocket Learning Criterion:** The model with the highest PGD validation accuracy is saved for test-time evaluation.
+# """)
 
 # Evaluation Methodology Section
 st.markdown("### Evaluation Methodology")
@@ -127,7 +167,7 @@ To better understand the effects of preprocessing steps and the differences betw
 
 For each model saved from the training pipeline, the following metrics are evaluated:
 - **Clean Accuracy:** The classification accuracy of the model on the original (unperturbed) test images.
-- **Robust Accuracy (Square Attack):** The classification accuracy of the model on test images perturbed by the black-box Square Attack.
+- **Robust Accuracy (Square Attack):** The classification accuracy of the model on test images perturbed (with epsilon as perturbation bound) by the black-box Square Attack. Black-box in the context of adversarial machine learning refers to attacks that do not leverage internal properties/parameters of the model, essentially treating it as a black-box and learning about it via repeated querying.
 """)
 
 st.markdown("#### Square Attack Parameters")
@@ -143,10 +183,9 @@ We also display an example of a perturbed image versus the original in a success
 The original image of class **9** is perturbed to be classified as class **2**. Although not extremely obvious, a faint outline of a "2-like" shape can be seen in the background.
 """)
 
+st.image("./original.png", caption="Original Image, Class 9", use_column_width=True)
+st.image("./perturbed.png", caption="Perturbed Image, Classified as 2", use_column_width=True)
 
-st.image("./pgd_formula.png", caption="Projected Gradient Descent[3] formula.", use_container_width=True)
-st.image("./original.png", caption="Original Image, Class 9", use_container_width=True)
-st.image("./perturbed.png", caption="Perturbed Image, Classified as 2", use_container_width=True)
 # Results and Discussion Section
 st.header("Results and Discussion")
 st.write("""
@@ -245,7 +284,7 @@ st.dataframe(cifar10_adversarial_df)
 
 # Gantt Chart
 st.header("Gantt Chart")
-st.image("./gantt_chart.png", caption="Gantt Chart", use_container_width=True)
+st.image("./gantt_chart.png", caption="Gantt Chart", use_column_width=True)
 st.write("""
 Also viewable on [Google Sheets](https://docs.google.com/spreadsheets/d/1_U8uho-aOUsXM98wRW4f6Jyi_Dd3-Hm3HcUvwcsec08/edit?usp=sharing)
 """)
