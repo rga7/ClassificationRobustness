@@ -317,8 +317,8 @@ print("Indices of outliers in PC1:", np.where(outliers_pc1))
 from google.colab import drive
 drive.mount('/content/drive')
 
-!cp "/content/drive/My Drive/Colab Notebooks/cifar-10-python.tar.gz" .
-!tar -xvzf cifar-10-python.tar.gz
+# !cp "/content/drive/My Drive/Colab Notebooks/cifar-10-python.tar.gz" .
+# !tar -xvzf cifar-10-python.tar.gz
 
 # Preview the cifar dataset
 
