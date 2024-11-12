@@ -69,7 +69,7 @@ Following were our efforts during the EDA phase. Note that the images for EDA ar
 - [CIFAR-10] Observing variances between color channels.
 - [CIFAR-10] Performing dimensionality reduction to visualize the clusters using t-SNE. It captures non-linear relationships and complex patterns in data as compared to PCA.
          
-Following is a visualization of t-SNE applied to the CIFAR-10 dataset (first two components). Notice that certain digits tend to cluster quite compactly compared to others.
+Following is a visualization of t-SNE applied to the CIFAR-10 dataset (first two components).
 """)
 
 st.image("./visualizations/tSNE_CIFAR.png", caption="t-SNE dimensionality reduction applied to CIFAR-10", use_column_width=True)
