@@ -13,8 +13,8 @@ This directory contains the core scripts for creating, training, and evaluating 
 - **`model_training_and_eval_directory/create_dataset.py`**: Script to create and preprocess the dataset used for training and evaluation.
 - **`model_training_and_eval_directory/create_model.py`**: Defines the model architecture and instantiates the model for training.
 - **`model_training_and_eval_directory/evaluate.py`**: Evaluation script to measure clean accuracy and robust accuracy (using adversarial examples).
-- **`model_training_and_eval_directory/ML_Project_Group_8_Training.ipynb`**: Jupyter notebook for training the model with exploratory data analysis (EDA).
-- **`model_training_and_eval_directory/pgd_attack.py`**: Implements the PGD (Projected Gradient Descent) attack for evaluating model robustness.
+- **`model_training_and_eval_directory/ML_Project_Group_8_Training.ipynb`**: Jupyter notebook for model training loop.
+- **`model_training_and_eval_directory/pgd_attack.py`**: Implements the PGD (Projected Gradient Descent) attack for adversarial training.
 - **`model_training_and_eval_directory/requirements.txt`**: Lists the required Python packages and dependencies for running the project.
 - **`model_training_and_eval_directory/train.py`**: Script to train the model with options for standard and adversarial training.
 - **`model_training_and_eval_directory/utils.py`**: Contains utility functions used across multiple scripts (e.g., helper functions for model training and evaluation).
@@ -45,7 +45,11 @@ This directory holds visualizations illustrating different stages of preprocessi
 
 - **`visualizations/augmentAfter.png`**: Image showing a datapoint after augmentation.
 - **`visualizations/augmentBefore.png`**: Image showing a datapoint before augmentation.
-- **`visualizations/CM_PGDAT.png`**: Confusion matrix of the model after PGD-based adversarial training.
+- **`visualizations/PGDAT_AdvAcc_CM.png`**: Confusion matrix of the model on Square-attacked test set after PGD-based adversarial training.
+- **`visualizations/PGDAT_CleanAcc_CM.png`**: Confusion matrix of the model on clean test set after PGD-based adversarial training.
+- **`visualizations/NormT_AdvAcc_CM.png`**: Confusion matrix of the model on Square-attacked test set after classical training.
+- **`visualizations/NormT_CleanAcc_CM.png`**: Confusion matrix of the model on clean test set after classical training.
+- **`visualizations/tSNE_CIFARpng`**: Result of t-SNE dimensionality reduction applied to CIFAR-10.
 - **`visualizations/gaussianAfter.png`**: Visualization showing data after applying Gaussian noise.
 - **`visualizations/gaussianBefore.png`**: Visualization showing data before applying Gaussian noise.
 - **`visualizations/original.png`**: Original data sample before any adversarial perturbation.
@@ -56,4 +60,4 @@ This directory holds visualizations illustrating different stages of preprocessi
 ### Other Files
 
 - **`.gitignore`**: Specifies files and directories that should be ignored by Git, typically including logs, environment files, and other non-essential files.
-- **`main.py`**: Main script to orchestrate the execution of various components, including data preprocessing, training, and evaluation.
+- **`main.py`**: Main script that Streamlit runs to demonstrate the project report.
