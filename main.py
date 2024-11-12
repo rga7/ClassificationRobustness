@@ -15,28 +15,25 @@ On a more theoretical note, achieving robustness typically implies creating mode
 In this study we explore the effects of supervised and (especially) unsupervised training methods, such as clustering, on adversarial robustness using image classification tasks.
 """)
 
-st.image("./panda_example.png", caption="An example of a panda being classified incorrectly after small perturbations are added [1]", use_container_width=True)
+st.image("./report_images/panda_example.png", caption="An example of a panda being classified incorrectly after small perturbations are added [1]", use_column_width=True)
 
 col1, col2 = st.columns(2)
 
-# Column 1: Display an image
 with col1:
-    st.image("./regular.png", caption="A robust model with a smooth loss landscape", use_container_width=True)
+    st.image("./report_images/regular.png", caption="A robust model with a smooth loss landscape", use_column_width=True)
 
-# Column 2: Display a PDF download link
 with col2:
-    st.image("./irregular.png", caption="A non-robust model with a rugged loss landscape", use_container_width=True)
+    st.image("./report_images/irregular.png", caption="A non-robust model with a rugged loss landscape", use_column_width=True)
    
 st.write("""
 ### Datasets
 The datasets we will work on are as follows.
 - **MNIST*:* Handwritten digits; Training set of 60,000 examples
 - **CIFAR-10:** 10 classes with 6000 images per class.
-- **CIFAR-100:** 100 classes with 60 images per class.
 
 - **Dataset Links:** 
     - [MNIST](https://www.kaggle.com/datasets/hojjatk/mnist-dataset)
-    - [CIFAR-10/100](https://www.cs.toronto.edu/~kriz/cifar.html)
+    - [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html)
 """)
 
 
@@ -58,7 +55,27 @@ Specifically:
 
 # Methods Section
 st.header("Methods")
-# Data Preprocessing Section
+
+st.write("### Exploratory Data Analysis")
+st.write("""
+Before performing our data pre-processing steps, we performed a systematic and rigorous Exploratory Data Analysis (EDA) process on the MNIST and CIFAR-10 datasets. 
+This enabled us to gather a deeper understanding of the underlying data, its patterns and characteristics which then motivated our data pre-processing procedures.
+Following were our efforts during the EDA phase. Note that the images for EDA are present in the `mlproject_EDA` Jupyter Notebook in the `preprocessing_code_directory` as they are quite involved and extensive.
+- Visualizing randomly chosen datapoints initially to get an intuitive, qualitative feel for the data layout, size, quality.
+- Measuring the class distribution in the training set, to determine whether class imbalances exist that could bias the results.
+- Performing dimensionality reduction via PCA and visualizing the resultant Scree plots to understand the variance explained by each principal component, allowing us to identify the most informative features.
+- Anomaly/Outlier detection.
+- [CIFAR-10] Splitting images into their RGB color channels to observe the information each channel provides.
+- [CIFAR-10] Observing variances between color channels.
+- [CIFAR-10] Performing dimensionality reduction to visualize the clusters using t-SNE. It captures non-linear relationships and complex patterns in data as compared to PCA.
+         
+Following is a visualization of t-SNE applied to the CIFAR-10 dataset (first two components). Notice that certain digits tend to cluster quite compactly compared to others.
+""")
+
+st.image("./visualizations/tSNE_CIFAR.png", caption="t-SNE dimensionality reduction applied to CIFAR-10", use_column_width=True)
+
+
+
 st.markdown("### Data Preprocessing")
 st.write("""
 We used three preprocessing techniques on our training data in an attempt to improve the resultant clean accuracies and robustness:
@@ -68,7 +85,7 @@ We used three preprocessing techniques on our training data in an attempt to imp
          the chance of overfitting) to samples from each class. Samples were created such that all classes in the resulting dataset had
          an equal number of samples.
 """)
-st.image(["./preprocessing_photos/augmentBefore.png", "./preprocessing_photos/augmentAfter.png"], caption=["Original", "New Synthetic Sample"])
+st.image(["./visualizations/augmentBefore.png", "./visualizations/augmentAfter.png"], caption=["Original", "New Synthetic Sample"])
 st.write("""
 - **Image Augmentation:** We applied a small random crop to to the training data as well as random horizontal flips in attempt to reduce
          overfitting and increase our model's invariance to the spatial location of the digits/objects in the images. Horizontal flips
@@ -76,34 +93,35 @@ st.write("""
 - **Gaussian Noise:** We added random gaussian noise to training images in an effort to increase robustness and reduce the likelihood
          of the model overfitting to small details.
 """)
-st.image(["./preprocessing_photos/gaussianBefore.png", "./preprocessing_photos/gaussianAfter.png"], caption=["Original", "Gaussian Noise Added"])
+st.image(["./visualizations/gaussianBefore.png", "./visualizations/gaussianAfter.png"], caption=["Original", "Gaussian Noise Added"])
 
-# Machine Learning Models Section
-st.markdown("### Machine Learning Models (Proposal)")
+
+st.markdown("### Machine Learning Techniques")
 st.write("""
-The following learning methods will be evaluated:
-- **Baseline Supervised Learning:** Train a basic classification model using `ResNet18()`.
-- **Adversarial Supervised Training:** Use PGD-10 (Projected Gradient Descent) [3] as an inner maximization step in classical adversarial training to improve robustness.
-- **Baseline Unsupervised Learning:** Use DBScan as a baseline model; adversarial techniques will be applied if adaptable.
+We intend to apply and evaluate the following machine learning methods:
+- **Baseline Supervised Learning:** Perform classical supervised training on a convolutional neural network (CNN) using batch gradient descent.
+- **Adversarial Supervised Training:** Perform adversarial training using PGD-10 (Projected Gradient Descent) [3] as an inner maximization step to improve robustness.
+- **Baseline Unsupervised Learning:** Use Gaussian Mixture Model as a baseline model; adversarial techniques will be applied if adaptable.
+         
+This follows from our project proposal. For our midterm checkpoint, we have implemented and evaluated both our supervised learning techniques - the baseline classical training, and adversarial training.
+Their implementations will be described below.
 """)
 
-# Training Pipeline Section
-st.markdown("### Training Pipeline (Midterm Checkpoint)")
+st.markdown("#### Supervised Learning")
 st.write("""
-The following methods have been implemented, trained on MNIST/CIFAR-10 with a training-validation-test split of 60,000 - 8,000 - 2,000, and evaluated as of 11/08/24:
+Here, we will describe the training configuration we used for both of our supervised training techniques. Our baseline supervised learning method follows the below exactly, while our adversarial training method follows the below settings but also has its own interesting properties which will be described in the next section.
+
+- **Datasets:** We performed experiments for both the MNIST and CIFAR-10 datasets.
+- **ML Model Architecture:** We trained a convolutional neural network (CNN) with three convolutional layers, each of which is succeeded by a ReLU and Max-Pooling operation, finally concluded with two fully-connected layers. Our choice to use a CNN was based on its suitability and high performance on image data as compared to a regular multi-layered perceptron based on our exploratory experiment iterations.
+While our initial plan during the proposal was to use the `ResNet18` architecture, a simpler CNN performed satisfactory given the datasets we considered. It provided a better balance between model performance and training feasibility.
+- **Training - Validation - Test split:** We split our data in the form of 60,000 - 8,000 - 2,000 for the respective sets.
+- **Common hyper-parameters:** For MNIST and CIFAR-10, we performed 10 and 50 training epochs respectively (the RGB CIFAR-10 dataset is significantly more complex than the grayscale handwritten digits of MNIST). We set a learning rate of 0.1, momentum of 0.9 and weight decay 0.0005. For CIFAR-10, we also introduce a learning rate decay (gamma = 0.1) at epochs 25 and 40 to improve convergence and avoid overshooting minima.
+- **Pocket learning criterion:** During training, we save the model with the highest validation set accuracy to use during test-time evaluation.
 """)
 
-st.markdown("#### Baseline Supervised Learning")
-st.write("""
-A CNN model with 3 convolution layers is trained using Batch Gradient Descent.
-- **MNIST:** 10 epochs with a fixed learning rate of 0.1, momentum = 0.9, and weight decay = 0.0005.
-- **CIFAR-10:** 50 epochs with the same initial hyperparameters as MNIST, but with learning rate decay (gamma = 0.1) at epochs 25 and 40.
-- **Pocket Learning Criterion:** The model with the highest clean validation accuracy is saved for test-time evaluation.
-""")
-
-st.markdown("#### PGD - Adversarial Training")
-st.write("""A cnn model with 3 convolution layers is trained with Batch Gradient Descent, using the same hyperparameters as the baseline, with the following modifications:""")
-st.write("""- Inner Maximization: A PGD attack is performed on the training samples before fed to the BGD training algorithm. The parameters of the PGD attacker L infinity norm perturbation bound epsilon, perturbation step size alpha, and step count are as follows:""")
+st.markdown("#### (Supervised) PGD Adversarial Training")
+st.write("""We leverage the same model architecture, training set-up and hyperparameters as the baseline to facilitate reliable comparison. In addition, we set up the following properties of adversarial training:""")
+st.write("""- Inner Maximization: A Projected Gradient Descent (PGD) attack is performed on the training samples before fed to the Batch Gradient Descent training algorithm. The parameters of the PGD attacker L-infinity norm perturbation bound epsilon, perturbation step size alpha, and step count are as follows:""")
 
 st.markdown("**MNIST:**")
 st.latex(r"""
@@ -116,21 +134,34 @@ st.latex(r"""
 """)
 
 st.write("""
-- **Validation:** PGD accuracy (the accuracy of the model on a PGD-modified dataset) is also monitored.
+- **Validation:** PGD accuracy (the accuracy of the model on a PGD-attacked dataset) is also monitored.
 - **Pocket Learning Criterion:** The model with the highest PGD validation accuracy is saved for test-time evaluation.
 """)
 
-# Evaluation Methodology Section
+st.write("The following formally depicts an individual 'step' of the Projected Gradient Descent attack")
+
+st.image("./report_images/pgd_formula.png", caption="Projected Gradient Descent[3] formula.", use_column_width=True)
+
+st.write("Here, the datapoint is perturbed by taking a step-size alpha in the direction of the gradient of the loss with respect to the input point - maximising the loss - and finally projecting it back onto the epsilon bound over the original input.")
+
+
+# Results and Discussion Section
+st.header("Results and Discussion")
+
 st.markdown("### Evaluation Methodology")
 st.write("""
 To better understand the effects of preprocessing steps and the differences between baseline and adversarial training, we evaluate models trained with and without each preprocessing method (class balancing, image augmentation, and Gaussian noise) for both training algorithms.
 
-For each model saved from the training pipeline, the following metrics are evaluated:
-- **Clean Accuracy:** The classification accuracy of the model on the original (unperturbed) test images.
-- **Robust Accuracy (Square Attack):** The classification accuracy of the model on test images perturbed by the black-box Square Attack.
+**Quantitative Scoring Metrics:** For each model saved from the supervised training pipeline, the following metrics are evaluated:
+- **Clean Accuracy:** The classification accuracy of the model on the original (unperturbed) test images. This measure gives us an indication of how well the model has learned from its training data and generalizes to unseen data.
+- **Robust Accuracy (Square Attack):** The classification accuracy of the model on test images perturbed (with epsilon as perturbation bound) by the black-box Square Attack. Black-box in the context of adversarial machine learning refers to attacks that do not leverage internal properties/parameters of the model, essentially treating it as a black-box and learning about it via repeated querying.
+Measuring robust accuracy gives us an indication of how resilient a model is to adversarial perturbations crafted to attempt to fool the model, with a higher measure indicating the model is more robust. Our choice of a black-box attack here is crucial: Since it does not exploit the model's parameters or gradients, it cannot be weakened by networks intentionally performing gradient obfuscation techniques.
+A network obfuscating its gradients may fool a white-box attack that makes use of model gradients and depict an illusion of robustness while in reality it may not be as robust. The next section will demonstrate an example of the Square Attack in action.
+         
+**Result Visualization:** We have also extracted confusion matrices for the robust accuracy evaluation of classical supervised training and adversarial training with MNIST (keeping the pre-processing configuration the same)y. A confusion matrix provides a detailed breakdown of the model's performance across classes, helping us analyse performance per class, identify error patterns and inter-class confusions by the model.
 """)
 
-st.markdown("#### Square Attack Parameters")
+st.markdown("#### Square Attack Parameters and Example Perturbation")
 st.latex(r"""
 \text{MNIST:} \quad \epsilon = \frac{16}{255}, \quad \text{random restarts} = 1, \quad \text{number of queries} = 5000
 """)
@@ -139,45 +170,36 @@ st.latex(r"""
 """)
 
 st.write("""
-We also display an example of a perturbed image versus the original in a successful Square Attack instance during test-time evaluation.
+**Example Perturbation:** We also display an example of a perturbed image versus the original in a successful Square Attack instance during test-time evaluation.
 The original image of class **9** is perturbed to be classified as class **2**. Although not extremely obvious, a faint outline of a "2-like" shape can be seen in the background.
 """)
 
+st.image("./visualizations/original.png", caption="Original Image, Class 9", use_column_width=True)
+st.image("./visualizations/perturbed.png", caption="Perturbed Image, Classified as 2", use_column_width=True)
 
-st.image("./pgd_formula.png", caption="Projected Gradient Descent[3] formula.", use_container_width=True)
-st.image("./original.png", caption="Original Image, Class 9", use_container_width=True)
-st.image("./perturbed.png", caption="Perturbed Image, Classified as 2", use_container_width=True)
-# Results and Discussion Section
-st.header("Results and Discussion")
+
+# st.write("""
+# ### Quantitative Metrics
+# The project will evaluate models using the following metrics:
+# - **Clean Accuracy:** Measures performance on unperturbed test data. For clustering, we may use the mode in a cluster to represent the prediction for each image.
+# - **Robust Accuracy:** Measures performance under adversarial attacks (e.g., square attack [4](#ref4)). A black box attack is chosen so we can evaluate unsupervised techniques as well.
+# - **F-Score:** Precision and recall will be used to account for false positives and false negatives.
+# - **Confusion Matrix:** Used to better visualize which classes are being misclassified into other classes. Especially important when we attempt to explain how adversarial attacks are happening.
+
+# ### Project Goals
+# - Compare the accuracy-robustness trade-off [5](#ref5) of resultant models from vanilla supervised / unsupervised algorithms.
+# - Use the F-Score and Confusion Matrix to explain the comparison results.
+# - Implement some variant of adversarial training techniques for unsupervised training.
+
+# ### Expected Results
+# - Hypothesis: Adversarial training will yield the most robust models under adversarial attack, followed by vanilla unsupervised learning methods showing some level of robustness. Supervised learning is likely to have the highest clean accuracy but lower robustness to adversarial examples.
+# - Checking the confusion matrix, we should be able to identify whether the most easily misclassified classes are similar between supervised / unsupervised methods.
+# - Come up with a non-projected-gradient-based technique for a clustering model.
+
+
 st.write("""
-### Quantitative Metrics
-The project will evaluate models using the following metrics:
-- **Clean Accuracy:** Measures performance on unperturbed test data. For clustering, we may use the mode in a cluster to represent the prediction for each image.
-- **Robust Accuracy:** Measures performance under adversarial attacks (e.g., square attack [4](#ref4)). A black box attack is chosen so we can evaluate unsupervised techniques as well.
-- **F-Score:** Precision and recall will be used to account for false positives and false negatives.
-- **Confusion Matrix:** Used to better visualize which classes are being misclassified into other classes. Especially important when we attempt to explain how adversarial attacks are happening.
-
-### Project Goals
-- Compare the accuracy-robustness trade-off [5](#ref5) of resultant models from vanilla supervised / unsupervised algorithms.
-- Use the F-Score and Confusion Matrix to explain the comparison results.
-- Implement some variant of adversarial training techniques for unsupervised training.
-
-### Expected Results
-- Hypothesis: Adversarial training will yield the most robust models under adversarial attack, followed by vanilla unsupervised learning methods showing some level of robustness. Supervised learning is likely to have the highest clean accuracy but lower robustness to adversarial examples.
-- Checking the confusion matrix, we should be able to identify whether the most easily misclassified classes are similar between supervised / unsupervised methods.
-- Come up with a non-projected-gradient-based technique for a clustering model.
-
-### Results (Midterm Checkpoint):
+### Evaluation Results:
 Note: We do not perform data balancing on CIFAR-10, as the dataset itself is already balanced by design.
-""")
-
-# Explanation of Configuration
-st.markdown("""
-#### Configuration Legend
-The configuration labels (e.g., `FFF`, `TTT`) indicate whether the following preprocessing steps were applied:
-- The first character: **Balancing** (`T` = Applied, `F` = Not Applied)
-- The second character: **Augmentation** (`T` = Applied, `F` = Not Applied)
-- The third character: **Gaussian Noise** (`T` = Applied, `F` = Not Applied)
 """)
 
 # Data for MNIST Standard Training
@@ -228,24 +250,84 @@ cifar10_adversarial_df = pd.DataFrame(cifar10_adversarial_data, columns=["Prepro
 
 # Displaying DataFrames in Streamlit
 st.write("""
-#### MNIST Standard Training Results
+#### Supervised Learning Quantitative Evaluation Results
+Following are clean and robust accuracy scores for all our pre-processing configurations across CNNs for MNIST and CIFAR-10, and across both our supervised learning techniques - classical Batch GD training and adversarial training.
+The configuration labels (e.g., `FFF`, `TTT`) indicate whether the following preprocessing steps were applied:
+- The first character: **Balancing** (`T` = Applied, `F` = Not Applied)
+- The second character: **Augmentation** (`T` = Applied, `F` = Not Applied)
+- The third character: **Gaussian Noise** (`T` = Applied, `F` = Not Applied)
 """)
 st.dataframe(mnist_standard_df)
 
-st.write("""#### MNIST PGD Adversarial Training Results""")
+st.write("""MNIST PGD Adversarial Training Results:""")
 st.dataframe(mnist_adversarial_df)
 
-st.write("""#### CIFAR-10 Standard Training Results""")
+st.write("""CIFAR-10 Standard Training Results:""")
 st.dataframe(cifar10_standard_df)
 
-st.write("""#### CIFAR-10 PGD Adversarial Training Results""")
+st.write("""CIFAR-10 PGD Adversarial Training Results:""")
 st.dataframe(cifar10_adversarial_df)
+
+st.write("#### Visualization: Confusion Matrices")
+st.write("We generated confusion matrices for models trained on MNIST data - both classical and adversarial training, and for evaluation based on a clean test set and a Square-attacked test set. Following are the images we obtained:")
+
+st.write("Confusion Matrix for Clean test set of a classically-trained CNN with a TTF pre-processing configuration:")
+st.image("./visualizations/NormT_CleanAcc_CM.png", caption="Confusion Matrix (Clean test set) for classically trained CNN", use_column_width=True)
+
+st.write("Confusion Matrix for Attacked test set of a classically trained CNN with a TTF pre-processing configuration:")
+st.image("./visualizations/NormT_AdvAcc_CM.png", caption="Confusion Matrix (Attacked test set) for classically trained CNN", use_column_width=True)
+
+st.write("Confusion Matrix for Clean test set of a PGD-trained CNN with a TTF pre-processing configuration:")
+st.image("./visualizations/PGDAT_CleanAcc_CM.png", caption="Confusion Matrix (Clean test set) for PGD-trained CNN", use_column_width=True)
+
+st.write("Confusion Matrix for Attacked test set of a PGD-trained CNN with a TTF pre-processing configuration:")
+st.image("./visualizations/PGDAT_AdvAcc_CM.png", caption="Confusion Matrix (Attacked test set) for PGD-trained CNN", use_column_width=True)
+
+# st.write("Confusion Matrix for Robust Accuracy of a classically trained CNN with a TTF pre-processing configuration:")
+# st.image("./CM_PGDAT.png", caption="Confusion Matrix for classically trained CNN", use_column_width=True)
+
+st.write("### Result Analysis/Discussion")
+st.write("This section presents an analysis of the quantitative results and visualizations observed during our experimentation up until the midterm stage. Some of the key insights we observed are as follows:")
+
+st.write("#### Analysis of impact of Adversarial Training")
+st.write("""
+- **Improvement in Robust Accuracy:** Across both datasets and all the pre-processing configurations experimented with, adversarial training with the PGD-attack in every case improved the robust accuracy of the CNN. 
+This result is in line with academic research and is an expected observation - training on perturbed datapoints ensures that models pick up on the most relevant, robust features to differentiate between classes.
+- **Difference between CIFAR-10 and MNIST performance:** While with MNIST, clean accuracy remained roughly the same, adversarially training the CIFAR-10 model resulted in a reduction in the clean accuracy measure.
+Adversarial training acts as a regularizer by forcing the model to learn more stable representations of data less sensitive to input, which as observed, overly smoothed the decision boundaries making the model less flexible. Adversarial training also 
+alters the decision boundaries of the model to account for adversarial examples, and increases the complexity of the classification task. This phenomenon is known as the robustness-accuracy trade-off, and demonstrates that standard CNNs may not have sufficient
+capacity to learn both robust and highly accurate representations simultaneously. This problem was mainly observed in models trained on CIFAR-10, which is expected since its data contains a greater amount of information than grayscale MNIST digits which the model performed better on.
+""")
+
+st.write("#### Analysis of impact of pre-processing steps")
+st.write("""
+- **Data Balancing (MNIST):** We observed that data balancing did not provide significant effects to the accuracy metrics measured. This is most likely because MNIST is a relatively simple, well-understood dataset and standard CNNs fare quite well on the MNIST classification problem due to its simplicity.
+- **Data Augmentation:** For CIFAR-10 with classical training, data augmentation helped improve the model (clean) accuracy measures.
+- **Gaussian Noise:** Perhaps the most surprising result is the lack of impact incorporating Gaussian noise had across the accuracy measures. While it did not impact results currently, we plan to extensively investigate this observation and vary the parameters in subsequent experiments to assess its impact.
+""")
+
+st.write("#### Analysis of Visualization (Confusion Matrices)")
+st.write(""" We can gather the following insights from our plotted confusion matrices.
+- **Classical Training:** While classical training performs well on the clean test-set as expected, some interesting inter-class confusions are observed for the Square-attacked test set. These confusions often involve visually similar digit pairs, such as mistaking 9s and 4s for one another, 0s for 6s, and 5s and 2s for 3s, as well as 7s for 9s. 
+This suggests that the Square attack reveals more about the model’s learned digit representations and how it perceives similar patterns in various hand-written styles.
+- **Adversarial Training:** Adversarial training greatly reduced common inter-class confusions, showing that it strengthened the CNN’s robustness against visually similar digit misclassifications. This improvement demonstrates how PGD-based adversarial training enables the model to better withstand slight variations or deceptive similarities in input images, 
+achieving greater resilience than standard training.
+""")
+
+st.write("#### Next Steps")
+st.write("""
+Based on the results we observed and our overall project aims, we prioritize the following next steps in our experimentation:
+- Strengthen our CNN architecture, experimenting with larger models for CIFAR-10 classification as it performed relatively worse than MNIST.
+- Incorporate an unsupervised learning technique - most likely Gaussian Mixture Models - for both the datasets.       
+- Develop some form of adversarial learning technique for an unsupervised learning setting, and adapt the Square Attack to unsupervised learning for robustness evaluation.
+- Further explore and investigate the effects of Gaussian noise on robustness, varying parameter set-ups.
+""")
 
 
 
 # Gantt Chart
 st.header("Gantt Chart")
-st.image("./gantt_chart.png", caption="Gantt Chart", use_container_width=True)
+st.image("./report_images/gantt_chart.png", caption="Gantt Chart", use_column_width=True)
 st.write("""
 Also viewable on [Google Sheets](https://docs.google.com/spreadsheets/d/1_U8uho-aOUsXM98wRW4f6Jyi_Dd3-Hm3HcUvwcsec08/edit?usp=sharing)
 """)
@@ -253,19 +335,19 @@ Also viewable on [Google Sheets](https://docs.google.com/spreadsheets/d/1_U8uho-
 # Contribution Table
 st.header("Contribution Table")
 st.write("""
-| Name                        | Proposal Contributions                |
-|-----------------------------|---------------------------------------|
-| Jonathan Weiping W Li       | Proposal Document                     |
-| Richard Hayden Narey        | Proposal Video                        |
-| Rameen Gauher               | Presentation Slides                   |
-| Rithik Appachi Senthilkumar | Streamlit and GitHub repository setup |
+| Name                        | Midterm Contributions                                                |
+|-----------------------------|----------------------------------------------------------------------|
+| Jonathan Weiping W Li       | CNN classical and adversarial training implementation                |
+| Richard Hayden Narey        | Data Pre-processing: data augmentation, balancing and Gaussian Noise |
+| Rameen Gauher               | Exploratory Data Analysis and Confusion Matrix setup                 |
+| Rithik Appachi Senthilkumar | CNN model evaluation implementation, Streamlit/GitHub organization   |
 """)
 
-# Proposal Video
-st.header("Proposal Video")
-st.write("""
-[Proposal Video](https://www.youtube.com/watch?v=lfOaPJ_8ElQ)
-""")
+# # Proposal Video
+# st.header("Proposal Video")
+# st.write("""
+# [Proposal Video](https://www.youtube.com/watch?v=lfOaPJ_8ElQ)
+# """)
 
 # References
 st.header("References")
