@@ -30,11 +30,10 @@ st.write("""
 The datasets we will work on are as follows.
 - **MNIST*:* Handwritten digits; Training set of 60,000 examples
 - **CIFAR-10:** 10 classes with 6000 images per class.
-- **CIFAR-100:** 100 classes with 60 images per class.
 
 - **Dataset Links:** 
     - [MNIST](https://www.kaggle.com/datasets/hojjatk/mnist-dataset)
-    - [CIFAR-10/100](https://www.cs.toronto.edu/~kriz/cifar.html)
+    - [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html)
 """)
 
 
@@ -56,6 +55,25 @@ Specifically:
 
 # Methods Section
 st.header("Methods")
+
+st.write("### Exploratory Data Analysis")
+st.write("""
+Before performing our data pre-processing steps, we performed a systematic and rigorous Exploratory Data Analysis (EDA) process on the MNIST and CIFAR-10 datasets. 
+This enabled us to gather a deeper understanding of the underlying data, its patterns and characteristics which then motivated our data pre-processing procedures.
+Following were our efforts during the EDA phase. Note that the images for EDA are present in the `mlproject_EDA` Jupyter Notebook in the `preprocessing_code_directory` as they are quite involved and extensive.
+- Visualizing randomly chosen datapoints initially to get an intuitive, qualitative feel for the data layout, size, quality.
+- Measuring the class distribution in the training set, to determine whether class imbalances exist that could bias the results.
+- Performing dimensionality reduction via PCA and visualizing the resultant Scree plots to understand the variance explained by each principal component, allowing us to identify the most informative features.
+- Anomaly/Outlier detection.
+- [CIFAR-10] Splitting images into their RGB color channels to observe the information each channel provides.
+- [CIFAR-10] Observing variances between color channels.
+- [CIFAR-10] Performing dimensionality reduction to visualize the clusters using t-SNE. It captures non-linear relationships and complex patterns in data as compared to PCA.
+         
+Following is a visualization of t-SNE applied to the CIFAR-10 dataset (first two components). Notice that certain digits tend to cluster quite compactly compared to others.
+""")
+
+st.image("./visualizations/tSNE_CIFAR.png", caption="t-SNE dimensionality reduction applied to CIFAR-10", use_column_width=True)
+
 
 
 st.markdown("### Data Preprocessing")
@@ -251,8 +269,19 @@ st.write("""CIFAR-10 PGD Adversarial Training Results:""")
 st.dataframe(cifar10_adversarial_df)
 
 st.write("#### Visualization: Confusion Matrices")
-st.write("Confusion Matrix for Robust Accuracy (Accuracy on Square-attacked test set) of a PGD-trained CNN with a TTF pre-processing configuration:")
-st.image("./visualizations/CM_PGDAT.png", caption="Confusion Matrix for PGD-trained CNN", use_column_width=True)
+st.write("We generated confusion matrices for models trained on MNIST data - both classical and adversarial training, and for evaluation based on a clean test set and a Square-attacked test set. Following are the images we obtained:")
+
+st.write("Confusion Matrix for Clean test set of a classically-trained CNN with a TTF pre-processing configuration:")
+st.image("./visualizations/NormT_CleanAcc_CM.png", caption="Confusion Matrix (Clean test set) for classically trained CNN", use_column_width=True)
+
+st.write("Confusion Matrix for Attacked test set of a classically trained CNN with a TTF pre-processing configuration:")
+st.image("./visualizations/NormT_AdvAcc_CM.png", caption="Confusion Matrix (Attacked test set) for classically trained CNN", use_column_width=True)
+
+st.write("Confusion Matrix for Clean test set of a PGD-trained CNN with a TTF pre-processing configuration:")
+st.image("./visualizations/PGDAT_CleanAcc_CM.png", caption="Confusion Matrix (Clean test set) for PGD-trained CNN", use_column_width=True)
+
+st.write("Confusion Matrix for Attacked test set of a PGD-trained CNN with a TTF pre-processing configuration:")
+st.image("./visualizations/PGDAT_AdvAcc_CM.png", caption="Confusion Matrix (Attacked test set) for PGD-trained CNN", use_column_width=True)
 
 # st.write("Confusion Matrix for Robust Accuracy of a classically trained CNN with a TTF pre-processing configuration:")
 # st.image("./CM_PGDAT.png", caption="Confusion Matrix for classically trained CNN", use_column_width=True)
@@ -277,9 +306,18 @@ st.write("""
 - **Gaussian Noise:** Perhaps the most surprising result is the lack of impact incorporating Gaussian noise had across the accuracy measures. While it did not impact results currently, we plan to extensively investigate this observation and vary the parameters in subsequent experiments to assess its impact.
 """)
 
+st.write("#### Analysis of Visualization (Confusion Matrices)")
+st.write(""" We can gather the following insights from our plotted confusion matrices.
+- **Classical Training:** While classical training performs well on the clean test-set as expected, some interesting inter-class confusions are observed for the Square-attacked test set. These confusions often involve visually similar digit pairs, such as mistaking 9s and 4s for one another, 0s for 6s, and 5s and 2s for 3s, as well as 7s for 9s. 
+This suggests that the Square attack reveals more about the model’s learned digit representations and how it perceives similar patterns in various hand-written styles.
+- **Adversarial Training:** Adversarial training greatly reduced common inter-class confusions, showing that it strengthened the CNN’s robustness against visually similar digit misclassifications. This improvement demonstrates how PGD-based adversarial training enables the model to better withstand slight variations or deceptive similarities in input images, 
+achieving greater resilience than standard training.
+""")
+
 st.write("#### Next Steps")
 st.write("""
-Based on the results we observed and our project proposal, we prioritize the following next steps in our experimentation:
+Based on the results we observed and our overall project aims, we prioritize the following next steps in our experimentation:
+- Strengthen our CNN architecture, experimenting with larger models for CIFAR-10 classification as it performed relatively worse than MNIST.
 - Incorporate an unsupervised learning technique - most likely Gaussian Mixture Models - for both the datasets.       
 - Develop some form of adversarial learning technique for an unsupervised learning setting, and adapt the Square Attack to unsupervised learning for robustness evaluation.
 - Further explore and investigate the effects of Gaussian noise on robustness, varying parameter set-ups.
