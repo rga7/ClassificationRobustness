@@ -152,7 +152,7 @@ Next, we will describe the training configuration and decisions we used for unsu
 - **Datasets:** Due to several time consuming steps when our training method is added, we performed experiments on only the MNIST dataset.
 - **Model Architecture:** GMM with ten components. When predicting the class of a set of images, we cluster the set, then pick the mode label of each cluster as the predicted class.
 - **Training - Test split:** We split our data in the form of 60,000 - 10,000 for the respective sets.
-- **Dimensionality reduction:** Before any other aspects regarding preprocessing steps or fitting were analyzed, we first experimented on two dimensionality reducing techniques, namely PCA and umap. Then, considering both run time and clean accuracy when paired with the baseline GMM model, we chose the appropriate reduction technique along with target dimension count for all following experiments. Our rationale behind adopting dimensionality reduction for unsupervised learning was two-fold:
+- **Dimensionality reduction:** Before any other aspects regarding preprocessing steps or fitting were analyzed, we first experimented on two dimensionality reducing techniques, namely PCA and UMAP. Then, considering both run time and clean accuracy when paired with the baseline GMM model, we chose the appropriate reduction technique along with target dimension count for all following experiments. Our rationale behind adopting dimensionality reduction for unsupervised learning was two-fold:
 Firstly, GMM training time complexity is roughly cubic to dimensionality. By theory and experimentation, we determined it to be too time consuming to train with unreduced images. Secondly, we found that lower-dimensional representation can enhance GMMs' ability to fit Gaussian components by isolating clusters.
 
 The following figure depicts the pipeline for training and evaluation for the baseline unsupervised learning (GMM) technique.
@@ -329,6 +329,8 @@ The configuration labels (e.g., `FFF`, `TTT`) indicate whether the following pre
 - The second character: **Augmentation** (`T` = Applied, `F` = Not Applied)
 - The third character: **Gaussian Noise** (`T` = Applied, `F` = Not Applied)
 """)
+
+st.write("""MNIST Standard Training Results:""")
 st.dataframe(mnist_standard_df)
 
 st.write("""MNIST PGD Adversarial Training Results:""")
@@ -363,13 +365,13 @@ st.write("""
 """)
 st.write("""
 ##### Dimensionality Reduction Evaluation Results:
-The following are the clean accuracies of GMM classification when the dimensionality of the dataset is reduced via PCA and umap with different target dimensions.
+The following are the clean accuracies of GMM classification when the dimensionality of the dataset is reduced via PCA and UMAP with different target dimensions.
 """)
 st.write("""PCA Results:""")
 st.dataframe(unsupervised_pca_clean_df)
-st.write("""Umap Results:""")
+st.write("""UMAP Results:""")
 st.dataframe(unsupervised_umap_clean_df)
-st.write("""Note: Though Umap with 100 dimensions has the best performance, due to run time concerns, we elected to use PCA with 50 dimensions for experiments in the below sections.""")
+st.write("""Note: Though UMAP demonstrated the best performance, due to run time concerns, we elected to use PCA with 50 dimensions for experiments in the below sections.""")
 
 
 st.write("""
@@ -385,47 +387,63 @@ We calculate the clean and adversarial classification accuracies of a GMM traine
 """)
 st.dataframe(robust_gmm_df)
 
-st.write("### Result Analysis/Discussion (could restructure)")
+st.write("### Result Analysis/Discussion")
 st.write("This section presents an analysis of the quantitative results and visualizations observed during our experimentation. Some of the key insights we observed are as follows:")
 
-st.write("#### Analysis of CNN vs GMM Performance (must edit this section)")
+st.write("#### Comparative Analysis of Supervised (CNN) Learning and Unsupervised (GMM) Learning Approaches")
 st.write("""
-- **General Performance for Image Classification:** CNN is a typically used for classification. GMM clustering modified to classify images works, but is not as good. (Seen from clean acc)
-- **Justification of Analyzing GMM:** Performance relatively poor ==> Still insightful (1. Found out can classify with clustering technique 2. Found out can perform adversarial attacks very effectively on unsupervised techniques 3. Found out a method to make unsupervised algorithms robust 4. GMM is just a "proof of concept" choice. Could always beef it up with aggregation / other techniques.)
+  Convolutional Neural Networks (CNNs) are the go-to models for image classification due to their superior accuracy and feature extraction capabilities. In comparison, using Gaussian Mixture Models (GMMs) for image classification, although feasible, yields relatively lower performance as observed in clean accuracy.
+  Despite its relatively poor performance, our GMM-based analysis has provided valuable insights:
+  1. Demonstrated that clustering-based techniques can be adapted for classification tasks.
+  2. Revealed that adversarial attacks can be effectively applied to unsupervised algorithms.
+  3. Designed and implemented a novel methodology to enhance the robustness of unsupervised algorithms against adversarial attacks.
+  4. Established GMM as a "proof-of-concept" model, with potential for improvement using techniques such as aggregation or hybrid approaches.
+
+This comparative analysis underscores the strengths of CNNs while showcasing the versatility and potential of GMMs as an alternative approach to image classification and adversarial robustness.
 """)
 
-st.write("#### Analysis of impact of Adversarial Training (edit to include / accomodate for unsupervised)")
+st.write("#### Analysis of Impact of Adversarial Training")
 st.write("""
-- **Improvement in Robust Accuracy:** Across both datasets and all the pre-processing configurations experimented with, adversarial training with the PGD-attack in every case improved the robust accuracy of both the CNN and GMM. 
+Across both supervised and unsupervised learning techniques, one common observation was that the adversarial training techniques we introduced caused an improvement in the robust accuracy metrics, demonstrating that training machine learning models on perturbed datapoints results in the models learning more robust decision boundaries and becoming less susceptible to adversarial perturbations as a result.
+More specifically, we observe the following phenomena:
+- **Improvement in Robust Accuracy:** Across all datasets and all the pre-processing configurations experimented with, adversarial training (with the PGD-attack for supervised CNN learning and with the Square Attack for the unsupervised GMM learning) in every case improved the robust accuracy of both the CNN and GMM. 
 This result is in line with academic research and is an expected observation - training on perturbed datapoints ensures that models pick up on the most relevant, robust features to differentiate between classes.
-- **Difference between CIFAR-10 and MNIST performance:** While with MNIST, clean accuracy remained roughly the same, adversarially training the CIFAR-10 model resulted in a reduction in the clean accuracy measure.
+- **(Supervised) Difference between CIFAR-10 and MNIST performance:** While with MNIST, clean accuracy remained roughly the same, adversarially training the CIFAR-10 model resulted in a reduction in the clean accuracy measure.
 Adversarial training acts as a regularizer by forcing the model to learn more stable representations of data less sensitive to input, which as observed, overly smoothed the decision boundaries making the model less flexible. Adversarial training also 
 alters the decision boundaries of the model to account for adversarial examples, and increases the complexity of the classification task. This phenomenon is known as the robustness-accuracy trade-off, and demonstrates that standard CNNs may not have sufficient
 capacity to learn both robust and highly accurate representations simultaneously. This problem was mainly observed in models trained on CIFAR-10, which is expected since its data contains a greater amount of information than grayscale MNIST digits which the model performed better on.
 """)
 
-st.write("#### Analysis of impact of pre-processing steps for supervised training")
+st.write("#### Analysis of Impact of Pre-processing Steps")
 st.write("""
-- **Data Balancing (MNIST):** We observed that data balancing did not provide significant effects to the accuracy metrics measured. This is most likely because MNIST is a relatively simple, well-understood dataset and standard CNNs fare quite well on the MNIST classification problem due to its simplicity.
-- **Data Augmentation:** For CIFAR-10 with classical training, data augmentation helped improve the model (clean) accuracy measures.
-- **Gaussian Noise:** The most surprising result is the lack of impact incorporating Gaussian noise had across the accuracy measures.
+Before starting the experimentation (training and evaluation) loop, we conducted an Exploratory Data Analysis (EDA) to identify pre-processing steps that could potentially enhance performance. Below, we analyze their actual impact on both supervised and unsupervised learning results.
+
+Supervised Learning
+- **Data Balancing (MNIST):** Data balancing had negligible impact on accuracy. This is likely due to MNIST's simplicity and its balanced class distribution, which allows standard CNNs to achieve high performance without additional balancing measures.
+- **Data Augmentation (CIFAR-10):** Data augmentation significantly improved clean accuracy for CIFAR-10. Techniques like random cropping and flipping helped the model generalize better by exposing it to varied training samples.
+- **Gaussian Noise:** Contrary to expectations, incorporating Gaussian noise during training had minimal impact on both standard and robust accuracy. Gaussian noise acts as a generic regularizer, but for datasets like MNIST and CIFAR-10, its isotropic nature may obscure important features rather than aiding the learning process. Furthermore, it fails to address adversarial robustness as adversarial perturbations are highly structured and targeted.
+
+Unsupervised Learning
+- **Inapplicability of pre-processing steps from supervised learning:** Preprocessing steps like data balancing, data augmentation, and Gaussian noise had negative effects on performance. Data balancing is irrelevant without labels, augmentation can disrupt the natural data structure, and Gaussian noise often obscures patterns essential for clustering algorithms like GMM, reducing performance.
+- **Dimensionality reduction:** Empirically, we observed that UMAP with 100 dimensions yielded us close to the best-performing model. In terms of run-time, however, PCA emerged as the faster pre-processing step, hence PCA with 50 dimensions was chosen to run our experiments.
+- **Impact of number of dimensions:** Choosing the right number of dimensions is key to balancing performance and computational cost. Reducing dimensions too much can lose important information, while keeping too many can slow down processing with minimal improvement. For UMAP, 100 dimensions provided strong results, but beyond this, the performance gains were marginal (i.e. diminishing returns). PCA with 50 dimensions, on the other hand, offered a good tradeoff between speed and clustering accuracy, making it a more efficient choice.
 """)
 
-st.write("#### Analysis of impact of dimensionality reduction techniques for GMM (must edit this section)")
-st.write("""
-- **Optimal:** Best performing is UMAP - 100 dimensions
-- **Time:** PCA much faster (empirically). Choose PCA-50.
-- **Discussion on dimension choice:** Freestyle this. Analyze too high, too low dims / diminishing returns for more dims in umap  
-""")
+# st.write("#### Analysis of impact of dimensionality reduction techniques for GMM (must edit this section)")
+# st.write("""
+# - **Optimal:** Best performing is UMAP - 100 dimensions
+# - **Time:** PCA much faster (empirically). Choose PCA-50.
+# - **Discussion on dimension choice:** Analyze too high, too low dims / diminishing returns for more dims in umap  
+# """)
 
-st.write("#### Analysis of impact of pre-processing steps for unsupervised training (must edit this section, can merge with supervised)")
-st.write("""
-- **Bad Performance:** Free style. Unlike supervised learning, GMMs rely on the overall distribution, so transformations like random cropping or rotations can distort the data and lead to poor fits
-- **Alternative methods:**
-""")
+# st.write("#### Analysis of impact of pre-processing steps for unsupervised training (must edit this section, can merge with supervised)")
+# st.write("""
+# - **Bad Performance:** Unlike supervised learning, GMMs rely on the overall distribution, so transformations like random cropping or rotations can distort the data and lead to poor fits
+# - **Alternative methods:**
+# """)
 
 st.write("#### Analysis of Visualization (Confusion Matrices)")
-st.write(""" We can gather the following insights from our plotted confusion matrices.
+st.write(""" We can gather the following insights from our plotted confusion matrices for supervised learning.
 - **Classical Training:** While classical training performs well on the clean test-set as expected, some interesting inter-class confusions are observed for the Square-attacked test set. These confusions often involve visually similar digit pairs, such as mistaking 9s and 4s for one another, 0s for 6s, and 5s and 2s for 3s, as well as 7s for 9s. 
 This suggests that the Square attack reveals more about the model’s learned digit representations and how it perceives similar patterns in various hand-written styles.
 - **Adversarial Training:** Adversarial training greatly reduced common inter-class confusions, showing that it strengthened the CNN’s robustness against visually similar digit misclassifications. This improvement demonstrates how PGD-based adversarial training enables the model to better withstand slight variations or deceptive similarities in input images, 

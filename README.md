@@ -9,14 +9,15 @@ This repository contains the code, notebooks, and resources for our project on a
 ### `model_training_and_eval_directory/`
 This directory contains the core scripts for creating, training, and evaluating machine learning models, as well as conducting adversarial training and attacks.
 
-- **`model_training_and_eval_directory/advTrainer.py`**: Implements adversarial training methods for the model to improve robustness against adversarial attacks.
+- **`model_training_and_eval_directory/advTrainer.py`**: Implements (supervised) PGD-adversarial training methods for the model to improve robustness against adversarial attacks.
 - **`model_training_and_eval_directory/create_dataset.py`**: Script to create and preprocess the dataset used for training and evaluation.
-- **`model_training_and_eval_directory/create_model.py`**: Defines the model architecture and instantiates the model for training.
-- **`model_training_and_eval_directory/evaluate.py`**: Evaluation script to measure clean accuracy and robust accuracy (using adversarial examples).
+- **`model_training_and_eval_directory/create_model.py`**: Defines the model architecture and instantiates the CNN model for training.
+- **`model_training_and_eval_directory/evaluate.py`**: Evaluation script to measure (supervised) clean accuracy and robust accuracy (using adversarial examples).
 - **`model_training_and_eval_directory/ML_Project_Group_8_Training.ipynb`**: Jupyter notebook for model training loop.
+- **`model_training_and_eval_directory/Unsupervised_GMM_exp.ipynb`**: Jupyter notebook for training and evaluation loop for unsupervised learning.
 - **`model_training_and_eval_directory/pgd_attack.py`**: Implements the PGD (Projected Gradient Descent) attack for adversarial training.
 - **`model_training_and_eval_directory/requirements.txt`**: Lists the required Python packages and dependencies for running the project.
-- **`model_training_and_eval_directory/train.py`**: Script to train the model with options for standard and adversarial training.
+- **`model_training_and_eval_directory/train.py`**: Script to train the model with options for standard and adversarial training for the supervised learning setting.
 - **`model_training_and_eval_directory/utils.py`**: Contains utility functions used across multiple scripts (e.g., helper functions for model training and evaluation).
 
 ---
@@ -49,7 +50,8 @@ This directory holds visualizations illustrating different stages of preprocessi
 - **`visualizations/PGDAT_CleanAcc_CM.png`**: Confusion matrix of the model on clean test set after PGD-based adversarial training.
 - **`visualizations/NormT_AdvAcc_CM.png`**: Confusion matrix of the model on Square-attacked test set after classical training.
 - **`visualizations/NormT_CleanAcc_CM.png`**: Confusion matrix of the model on clean test set after classical training.
-- **`visualizations/tSNE_CIFARpng`**: Result of t-SNE dimensionality reduction applied to CIFAR-10.
+- **`visualizations/tSNE_CIFAR.png`**: Result of t-SNE dimensionality reduction applied to CIFAR-10 with 20 samples per class.
+- **`visualizations/tSNE_CIFAR_all_datapoints.png`**: Result of t-SNE dimensionality reduction applied to CIFAR-10 for the entire dataset.
 - **`visualizations/gaussianAfter.png`**: Visualization showing data after applying Gaussian noise.
 - **`visualizations/gaussianBefore.png`**: Visualization showing data before applying Gaussian noise.
 - **`visualizations/original.png`**: Original data sample before any adversarial perturbation.
