@@ -69,7 +69,8 @@ Following were our efforts during the EDA phase. Note that the images for EDA ar
 - [CIFAR-10] Observing variances between color channels.
 - [CIFAR-10] Performing dimensionality reduction to visualize the clusters using t-SNE. It captures non-linear relationships and complex patterns in data as compared to PCA.
          
-Following is a visualization of t-SNE applied to the CIFAR-10 dataset (first two components).
+Following is a visualization of t-SNE applied to the CIFAR-10 dataset (first two components), with 20 samples per class. Notice that datapoints of the same class are clustered close to one another. 
+Also notice that numbers that have a similar hand-writing to each other have their clusters with a significant level of overlap (4 and 9 is perhaps the clearest example of this).
 """)
 
 st.image("./visualizations/tSNE_CIFAR.png", caption="t-SNE dimensionality reduction applied to CIFAR-10", use_column_width=True)
@@ -107,7 +108,7 @@ This follows from our project proposal. For our midterm checkpoint, we have impl
 Their implementations will be described below. For the final checkpoint, we have implemented and evaluated the baseline unsupervised learning technique. Additionally, we have successfully developed an algorithm analogous to adversarial training to improve adversarial accuracy on GMMs.
 """)
 
-st.markdown("#### Supervised Learning")
+st.markdown("#### Supervised Learning: Baseline")
 st.write("""
 Here, we will describe the training configuration we used for both of our supervised training techniques. Our baseline supervised learning method follows the below exactly, while our adversarial training method follows the below settings but also has its own interesting properties which will be described in the next section.
 
@@ -119,7 +120,7 @@ While our initial plan during the proposal was to use the `ResNet18` architectur
 - **Pocket learning criterion:** During training, we save the model with the highest validation set accuracy to use during test-time evaluation.
 """)
 
-st.markdown("#### (Supervised) PGD Adversarial Training")
+st.markdown("#### Supervised Learning: Adversarial Training with PGD for Robustness")
 st.write("""We leverage the same model architecture, training set-up and hyperparameters as the baseline to facilitate reliable comparison. In addition, we set up the following properties of adversarial training:""")
 st.write("""- Inner Maximization: A Projected Gradient Descent (PGD) attack is performed on the training samples before fed to the Batch Gradient Descent training algorithm. The parameters of the PGD attacker L-infinity norm perturbation bound epsilon, perturbation step size alpha, and step count are as follows:""")
 
@@ -145,38 +146,45 @@ st.image("./report_images/pgd_formula.png", caption="Projected Gradient Descent[
 st.write("Here, the datapoint is perturbed by taking a step-size alpha in the direction of the gradient of the loss with respect to the input point - maximising the loss - and finally projecting it back onto the epsilon bound over the original input.")
 
 
-st.markdown("#### Unsupervised Learning")
+st.markdown("#### Unsupervised Learning: Baseline")
 st.write("""
-Next, we will describe the training configuration we used for unsupervised training techniques: GMM baseline and GMM with our novel adversarial training method added.
+Next, we will describe the training configuration and decisions we used for unsupervised training techniques: A baseline classically-trained Gaussian Mixture Model (GMM) which follows the below set-up exactly, as well as a novel adversarial training technique applied to a GMM, which also follows the below but has its own interesting properties which will be elaborated on in the next section.
 - **Datasets:** Due to several time consuming steps when our training method is added, we performed experiments on only the MNIST dataset.
 - **Model Architecture:** GMM with ten components. When predicting the class of a set of images, we cluster the set, then pick the mode label of each cluster as the predicted class.
 - **Training - Test split:** We split our data in the form of 60,000 - 10,000 for the respective sets.
-""")
+- **Dimensionality reduction:** Before any other aspects regarding preprocessing steps or fitting were analyzed, we first experimented on two dimensionality reducing techniques, namely PCA and umap. Then, considering both run time and clean accuracy when paired with the baseline GMM model, we chose the appropriate reduction technique along with target dimension count for all following experiments. Our rationale behind adopting dimensionality reduction for unsupervised learning was two-fold:
+Firstly, GMM training time complexity is roughly cubic to dimensionality. By theory and experimentation, we determined it to be too time consuming to train with unreduced images. Secondly, we found that lower-dimensional representation can enhance GMMs' ability to fit Gaussian components by isolating clusters.
 
-st.markdown("#### Dimensionality Reduction")
-st.write("""
-Before any other aspects regarding preprocessing steps or fitting were analyzed, we first experimented on two dimensionality reducing techniques, namely PCA and umap. Then, considering both run time and clean accuracy when paired with the baseline GMM model, we chose the appropriate reduction technique along with target dimension count for all following experiments.
-The reasoning for dimensionality reduction:
-- **Runtime:** GMM training time complexity is roughly cubic to dimensionality. By theory and experimentation, we determined it to be too time consuming to train with unreduced images.
-- **Performance:** Lower-dimensional representation can enhance GMMs' ability to fit Gaussian components by isolating clusters.
+The following figure depicts the pipeline for training and evaluation for the baseline unsupervised learning (GMM) technique.
 """)
-
-st.markdown("#### Baseline GMM")
 st.image("./report_images/vanilla_GMM_training.png", caption="Baseline GMM Training-Evaluation Pipeline.", use_column_width=True)
-st.write("""
-- As depicted in the figure, we fit a GMM with ten components on the training set (after dimensionality reduction). Then, to simulate classification on the clean test set, the GMM is used to cluster all images in the test set. Each image in the same cluster is classified as the mode label in said cluster.
-- In order to evaluate the robust accuracy, a square attack was performed on the test set with respect to a dummy neural network with the GMM as the only layer within. Then, the resultant images were fed to the GMM for clustering / classification. A similar mapping to the clean test set (cluster to label) was applied to get the correct logits during the attack.
-""")
 
-st.markdown("#### GMM with Adversarial Training Techniques")
-st.image("./report_images/robust_GMM_training.png", caption="Robust GMM Training-Evaluation Pipeline.", use_column_width=True)
+# st.markdown("#### Dimensionality Reduction")
+# st.write("""
+# Before any other aspects regarding preprocessing steps or fitting were analyzed, we first experimented on two dimensionality reducing techniques, namely PCA and umap. Then, considering both run time and clean accuracy when paired with the baseline GMM model, we chose the appropriate reduction technique along with target dimension count for all following experiments.
+# The reasoning for dimensionality reduction:
+# - **Runtime:** GMM training time complexity is roughly cubic to dimensionality. By theory and experimentation, we determined it to be too time consuming to train with unreduced images.
+# - **Performance:** Lower-dimensional representation can enhance GMMs' ability to fit Gaussian components by isolating clusters.
+# """)
+
+# st.markdown("#### Baseline GMM")
+# st.image("./report_images/vanilla_GMM_training.png", caption="Baseline GMM Training-Evaluation Pipeline.", use_column_width=True)
+# st.write("""
+# - As depicted in the figure, we fit a GMM with ten components on the training set (after dimensionality reduction). Then, to simulate classification on the clean test set, the GMM is used to cluster all images in the test set. Each image in the same cluster is classified as the mode label in said cluster.
+# - In order to evaluate the robust accuracy, a square attack was performed on the test set with respect to a dummy neural network with the GMM as the only layer within. Then, the resultant images were fed to the GMM for clustering / classification. A similar mapping to the clean test set (cluster to label) was applied to get the correct logits during the attack.
+# """)
+
+st.markdown("#### Unsupervised Learning: Adversarial Training with Square Attack for Robustness")
 st.write("""
+The dataset, model architecture, train-test split and dimensionality reduction techniques follow from the baseline unsupervised learning approach highlighted above to facilitate reliable comparison. In addition, the following novel adaptations were made to the training approach to enhance model robustness to adversarial perturbations:
 - Inspired by the PGD inner-maximization in classical adversarial training for neural networks, we performed a three-step training algorithm to get a robust GMM.
 1. Train a normal GMM on the training set.
 2. Run square attack on a randomly selected fifth of the training set, adding these perturbed images to the training set.
 3. Train another GMM model on this augmented training set.
-- Evaluation is similar to that of the Baseline GMM.
+         
+The following image depicts the training-evaluation pipeline for our novel adversarial training approach for the unsupervised learning (GMM) setting.
 """)
+st.image("./report_images/robust_GMM_training.png", caption="Robust GMM Training-Evaluation Pipeline.", use_column_width=True)
 
 # Results and Discussion Section
 st.header("Results and Discussion")
