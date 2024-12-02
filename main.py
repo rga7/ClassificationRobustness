@@ -398,8 +398,6 @@ st.write("""
   2. Revealed that adversarial attacks can be effectively applied to unsupervised algorithms.
   3. Designed and implemented a novel methodology to enhance the robustness of unsupervised algorithms against adversarial attacks.
   4. Established GMM as a "proof-of-concept" model, with potential for improvement using techniques such as aggregation or hybrid approaches.
-
-This comparative analysis underscores the strengths of CNNs while showcasing the versatility and potential of GMMs as an alternative approach to image classification and adversarial robustness.
 """)
 
 st.write("#### Analysis of Impact of Adversarial Training")
@@ -424,7 +422,7 @@ Supervised Learning
 - **Gaussian Noise:** Contrary to expectations, incorporating Gaussian noise during training had minimal impact on both standard and robust accuracy. Gaussian noise acts as a generic regularizer, but for datasets like MNIST and CIFAR-10, its isotropic nature may obscure important features rather than aiding the learning process. Furthermore, it fails to address adversarial robustness as adversarial perturbations are highly structured and targeted.
 
 Unsupervised Learning
-- **Inapplicability of pre-processing steps from supervised learning:** Preprocessing steps like data balancing, data augmentation, and Gaussian noise had negative effects on performance. Data balancing is irrelevant without labels, augmentation can disrupt the natural data structure, and Gaussian noise often obscures patterns essential for clustering algorithms like GMM, reducing performance.
+- **Inapplicability of pre-processing steps from supervised learning:** Preprocessing steps like data balancing, data augmentation, and Gaussian noise had negative effects on performance. Data augmentation can disrupt the natural data structure, and Gaussian noise often obscures patterns essential for clustering algorithms like GMM, reducing performance.
 - **Dimensionality reduction:** Empirically, we observed that UMAP with 100 dimensions yielded us close to the best-performing model. In terms of run-time, however, PCA emerged as the faster pre-processing step, hence PCA with 50 dimensions was chosen to run our experiments.
 - **Impact of number of dimensions:** Choosing the right number of dimensions is key to balancing performance and computational cost. Reducing dimensions too much can lose important information, while keeping too many can slow down processing with minimal improvement. For UMAP, 100 dimensions provided strong results, but beyond this, the performance gains were marginal (i.e. diminishing returns). PCA with 50 dimensions, on the other hand, offered a good tradeoff between speed and clustering accuracy, making it a more efficient choice.
 """)
@@ -450,13 +448,12 @@ This suggests that the Square attack reveals more about the model’s learned di
 achieving greater resilience than standard training.
 """)
 
-st.write("#### Future Work (not edited yet)")
+st.write("#### Future Work")
 st.write("""
-Based on the results we observed and our overall project aims, we prioritize the following next steps in our experimentation:
-- Strengthen our CNN architecture, experimenting with larger models for CIFAR-10 classification as it performed relatively worse than MNIST.
-- Incorporate an unsupervised learning technique - most likely Gaussian Mixture Models - for both the datasets.       
-- Develop some form of adversarial learning technique for an unsupervised learning setting, and adapt the Square Attack to unsupervised learning for robustness evaluation.
-- Further explore and investigate the effects of Gaussian noise on robustness, varying parameter set-ups.
+Based on the themes explored in this project as well as the results we observed, avenues for future exploration building up on our findings include:
+- **Expanding the diversity in datasets:** Testing our techniques and its effects on adversarial robustness on a wider variety of datasets including those with more varied input distributions may help us generalize our results across different model architectures and application domains.
+- **Incorporating eXplainable AI methods:** Developing and experimenting with techniques to integrate robustness results with model interpretability tools such as saliency maps or counterfactual explanations could give us deeper insights into the model's decision-making procedures, helping us understand what exactly drives models to make the classifications they do.
+- **Formal Robustness Verification:** Currently, our measure of adversarial robustness is the accuracy of the model on an attacked test set. While this gives us a reliable heuristic measure, it does not guarantee that the model is robust to any perturbation within the epsilon bound. Formal neural network verification techniques (such as SMT solvers) can be used to formally verify robustness of the network for a set of inputs with a perturbation bound, exhaustively.
 """)
 
 
