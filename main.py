@@ -468,12 +468,12 @@ Also viewable on [Google Sheets](https://docs.google.com/spreadsheets/d/1_U8uho-
 # Contribution Table
 st.header("Contribution Table")
 st.write("""
-| Name                        | Midterm Contributions                                                |
-|-----------------------------|----------------------------------------------------------------------|
-| Jonathan Weiping W Li       | CNN classical and adversarial training implementation                |
-| Richard Hayden Narey        | Data Pre-processing: data augmentation, balancing and Gaussian Noise |
-| Rameen Gauher               | Exploratory Data Analysis and Confusion Matrix setup                 |
-| Rithik Appachi Senthilkumar | CNN model evaluation implementation, Streamlit/GitHub organization   |
+| Name                        | Project Contributions                                                                                                                  |
+|-----------------------------|----------------------------------------------------------------------------------------------------------------------------------------|
+| Jonathan Weiping W Li       | CNN classical and adversarial training implementation. GMM training and evaluation loop implementation. Experiment result analysis.    |
+| Richard Hayden Narey        | Data Pre-processing: data augmentation, balancing and Gaussian Noise. Project video presentation slides and recording.                 |
+| Rameen Gauher               | Exploratory Data Analysis and Confusion Matrix setup. GMM classical training, and dimensionality reduction experimentation (PCA/UMAP). |
+| Rithik Appachi Senthilkumar | CNN model evaluation implementation. Experiment result analysis. Organization of project report/Streamlit and code/GitHub structure.   |
 """)
 
 # # Proposal Video
