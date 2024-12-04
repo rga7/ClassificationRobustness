@@ -476,11 +476,11 @@ st.write("""
 | Rithik Appachi Senthilkumar | CNN model evaluation implementation. Experiment result analysis. Organization of project report/Streamlit and code/GitHub structure.   |
 """)
 
-# # Proposal Video
-# st.header("Proposal Video")
-# st.write("""
-# [Proposal Video](https://www.youtube.com/watch?v=lfOaPJ_8ElQ)
-# """)
+# Project Video
+st.header("Project Video Presentation")
+st.write("""
+[Project Video Presentation](https://www.youtube.com/watch?v=FoXZRtv3Xgg)
+""")
 
 # References
 st.header("References")
